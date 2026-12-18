@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- This policy blocks every outgoing connection. Scripts and styles load only from this folder. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'none'; connect-src 'none'; worker-src 'none'; frame-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume Check (local)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div>
+      <h1>Resume Check</h1>
+      <p class="tag">Runs on your machine. No upload, no account.</p>
+    </div>
+  </div>
+  <button class="privacy" id="privacyBtn" type="button" aria-expanded="false" aria-controls="privacyPanel">
+    <span class="dot" aria-hidden="true"></span>
+    <span><strong id="bytesSent">0 bytes sent</strong>, nothing leaves this page</span>
+  </button>
+</header>
+
+<section class="privacy-panel" id="privacyPanel" hidden>
+  <p><strong>Why that is true:</strong> this page ships with a Content-Security-Policy that sets <code>connect-src 'none'</code>, so the browser itself refuses any fetch, XHR, WebSocket or beacon from this page. There are no web fonts, no analytics and no CDN scripts. The PDF reader (pdf.js) is a file in this folder.</p>
+  <p>Requests to other hosts in this page's resource log: <strong id="outsideCount">0</strong>. Page loaded from: <code id="loadedFrom"></code></p>
+  <p>Want to be sure? Turn off your Wi-Fi and use it. It works the same.</p>
+</section>
+
+<main class="grid">
+  <section class="panel input" aria-label="Your resume">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Drop a PDF here or press Enter to choose a file">
+      <svg class="drop-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h14l10 10v24a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M28 6v10h10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M24 34V22m0 0l-5 5m5-5l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <p class="drop-title">Drop your resume PDF here</p>
+      <p class="drop-sub">or <span class="link">choose a file</span> (.pdf or .txt)</p>
+      <input type="file" id="file" accept=".pdf,.txt,application/pdf,text/plain" hidden>
+    </div>
+
+    <div class="or"><span>or paste the text</span></div>
+
+    <textarea id="paste" spellcheck="false" placeholder="Paste your resume text here..."></textarea>
+    <div class="actions">
+      <button class="btn primary" id="checkBtn" type="button">Check pasted text</button>
+      <button class="btn ghost" id="sampleBtn" type="button">Try a sample</button>
+      <button class="btn ghost" id="clearBtn" type="button">Clear</button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section class="panel results" id="results" aria-label="Results">
+    <div class="empty" id="empty">
+      <p class="empty-big">Score out of 100</p>
+      <p>Nine checks: readable text, contact info, section headings, bullets, action verbs, numbers, length, buzzwords and date format. You get the exact lines to fix.</p>
+    </div>
+
+    <div id="report" hidden>
+      <div class="scorebox">
+        <div class="ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="52"/>
+            <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"/>
+          </svg>
+          <div class="ring-num"><span id="scoreNum">0</span><small>/100</small></div>
+        </div>
+        <div class="scoretext">
+          <p class="verdict" id="verdict"></p>
+          <p class="stats" id="stats"></p>
+          <ol class="fixes" id="fixes"></ol>
+        </div>
+      </div>
+
+      <div class="checks" id="checks"></div>
+
+      <details class="raw">
+        <summary>See the text the checker could read</summary>
+        <p class="raw-note">If this looks jumbled or empty, software that reads resumes may see the same thing.</p>
+        <pre id="rawText"></pre>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Rule based, not AI. It checks structure and wording patterns, not whether you are right for a job. Free and open source, MIT license.</p>
+</footer>
+
+<script src="vendor/pdfjs/pdf.worker.js"></script>
+<script src="vendor/pdfjs/pdf.js"></script>
+<script src="analyze.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
